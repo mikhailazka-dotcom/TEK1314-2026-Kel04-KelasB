@@ -1,151 +1,90 @@
+# LOGBOOK PBL KEAMANAN SIBER (TEK1314)
+## Kelompok 4 — Kelas B
 
-# LOGBOOK PBL CYBERSECURITY
-## Kelompok 04 - Kelas B
+**Skenario:** *Simulated SOC Engagement — Pengamanan Backend Sistem Monitoring Tanah Berbasis IoT (SMILE)*  
+**Target Lab:** `192.168.4.5` (`smile-backend` — Ubuntu Server 22.04 LTS, data dummy)
 
-Logbook ini berisi catatan perkembangan pengerjaan Project Based Learning (PBL) Cybersecurity, mulai dari persiapan lingkungan lab, konfigurasi keamanan, simulasi serangan, hingga monitoring dan dokumentasi hasil pengujian.
-
----
-
-## 1. Persiapan Lingkungan Lab
-
-**Aktivitas:**
-- Menyiapkan lingkungan virtualisasi untuk kebutuhan praktikum cybersecurity.
-- Menyiapkan mesin Ubuntu Server sebagai target.
-- Menyiapkan Kali Linux sebagai mesin attacker.
-- Menyiapkan Security Onion sebagai sistem monitoring.
-- Mengatur alamat IP dan konektivitas antar mesin.
-- Memastikan layanan web backend dapat diakses.
-
-**Hasil:**
-- Lingkungan lab berhasil disiapkan.
-- Komunikasi antar mesin dapat dilakukan.
-- Web backend dapat diakses melalui HTTPS.
+| Nama | NIM | Peran |
+|---|---|---|
+| Azaria Nur Febriasari | `J0404241041` | Lead Analyst |
+| Radinal Avram Utama | `J0404241161` | Blue Team |
+| Zahra Fadhail Amalia | `J0404241046` | Red Team |
+| Mikhail Rafi Azka | `J0404241168` | Red Team |
 
 ---
 
-## 2. Reconnaissance dan Network Scanning
+## Ringkasan Progres per Fase
 
-**Aktivitas:**
-- Melakukan pemindaian jaringan menggunakan Nmap dari Kali Linux.
-- Melakukan TCP SYN scan dan service detection.
-- Melakukan pemindaian UDP pada beberapa port.
-- Mengidentifikasi layanan yang tersedia pada server target.
-- Mengamati alert hasil pemindaian melalui Security Onion.
-
-**Hasil:**
-- Ditemukan layanan SSH (22), HTTP (80), dan HTTPS (443).
-- Port MQTT (1883) terdeteksi tertutup pada hasil pemindaian.
-- Sebagian besar port TCP lainnya berstatus filtered.
-- Hasil pemindaian UDP menunjukkan status open|filtered, sehingga belum dapat dipastikan bahwa layanan UDP tersebut terbuka.
-- Security Onion menampilkan beberapa alert yang berkaitan dengan aktivitas pemindaian.
+| Fase / Minggu | Fokus Kegiatan | PIC | Status | Artefak Utama |
+|---|---|---|---|---|
+| **Minggu 1–3** | Pembentukan tim, studi arsitektur SMILE, instalasi VM (laptop utama & cadangan) | Semua | ✅ Selesai | `docs/Laptop Utama/`, `docs/Laptop Backup/` |
+| **Minggu 4** | Perancangan topologi logis & skema IP `192.168.4.0/24` | Blue + Lead | ✅ Selesai | `docs/design/topology.png`, `docs/design/ip_plan.md` |
+| **Minggu 5–7** | Setup 3 VM (Ubuntu, Kali, Security Onion), hardening 8 kontrol, Baseline Report | Blue + Lead | ✅ Selesai | `docs/phase-1-baseline/baseline-report.md`, `docs/blueteam/hardening_checklist.md` |
+| **Minggu 9** | Presentasi checkpoint Fase 1 → Fase 2, Deklarasi Tech Stack, Attack Plan | Semua | ✅ Selesai | `docs/presentation-minggu9/`, `docs/redteam/attack_plan.md` |
+| **Minggu 10–11** | Eksekusi S1, S2, S3 + monitoring Sguil/Kibana + Purple Team Loop + VAR | Red + Blue | ✅ Selesai | `docs/redteam/evidence/`, `docs/blueteam/evidence/`, `docs/purple-team-log.md`, `docs/phase-2-va/vulnerability-assessment-report.md` |
+| **Minggu 12–14** | Analisis insiden & penyusunan Final Incident Response Report (NIST SP 800-61r2) + rekaman video demo | Blue + Lead | ✅ Selesai | `docs/phase-3-incident/incident-response-report-nist.md`, video demo S2 |
+| **Minggu 15** | Finalisasi slide presentasi akhir & demo final | Semua | 🟨 Berjalan | Slide final + tautan video demo |
 
 ---
 
-## 3. Server Hardening
+## Catatan Aktivitas Detail
 
-**Aktivitas:**
-- Melakukan pengamanan akses SSH.
-- Menonaktifkan login root melalui SSH.
-- Menonaktifkan autentikasi SSH menggunakan password.
-- Memastikan autentikasi menggunakan public key.
-- Mengaktifkan dan mengatur firewall UFW.
-- Membatasi akses PostgreSQL agar hanya menerima koneksi lokal.
-- Mengamankan permission file `.env`.
-- Mengatur redirect HTTP ke HTTPS dan header HSTS.
+### 1. Persiapan Lingkungan Lab & Desain Topologi (Minggu 1–5)
+* **Aktivitas:**
+  * Menentukan peran kelompok (Lead, Red Team, Blue Team) dan memilih backend sistem **SMILE** sebagai objek replika.
+  * Menyiapkan 3 VM pada segmen internal `192.168.4.0/24`: Ubuntu Server (`192.168.4.5`), Kali Linux (`192.168.4.100`), dan Security Onion (`192.168.4.200` dengan interface SPAN *promiscuous mode*).
+  * Membangun layanan replika backend: Nginx reverse proxy (`80/443`), Flask REST API (`127.0.0.1:5000`, endpoint `/api/v1/` dengan autentikasi `X-API-KEY`), dan PostgreSQL (`127.0.0.1:5432`).
+* **Kendala & Solusi:**
+  * Spesifikasi RAM/CPU laptop terbatas saat menjalankan 3 VM bersamaan → diselesaikan dengan alokasi RAM efisien, menjalankan target dalam mode CLI/headless, serta beralih dari Metasploitable 2 ke Ubuntu Server 22.04 LTS agar selaras dengan backend SMILE asli.
+  * Setup Security Onion sensitif terhadap kapasitas disk/RAM dan konfigurasi *Promiscuous Mode* → dipastikan *Allow All* pada virtual switch sebelum instalasi.
 
-**Hasil:**
-- Akses SSH diperketat.
-- Firewall aktif dengan aturan akses yang telah ditentukan.
-- PostgreSQL hanya listen pada alamat localhost.
-- File `.env` menggunakan permission 600.
-- HTTPS dan header HSTS berhasil diterapkan.
+### 2. Server Hardening & Baseline Review — Fase 1 (Minggu 6–8, diverifikasi 25 Okt 2026)
+* **Aktivitas (Blue Team — Radinal):**
+  * **A1 & A2 (SSH):** Mengubah `PasswordAuthentication` dari `yes` → `no`, `PermitRootLogin` dari `without-password` → `no`, mempertahankan `PubkeyAuthentication yes` untuk user non-root `smileadmin`.
+  * **B1 (Firewall UFW):** Mengaktifkan UFW (`default deny incoming`, `allow outgoing`), whitelist port `22, 80, 443, 1883` hanya dari `192.168.4.0/24` pada interface `ens37`.
+  * **B2 & B3 (Nginx):** Mengaktifkan `server_tokens off` (`nginx/1.24.0 (Ubuntu)` → `nginx`), mengonfigurasi rate limit `limit_req_zone ... zone=api_limit:10m rate=5r/s;` dan `limit_req zone=api_limit burst=10 nodelay; limit_req_status 429;` pada `location /api/v1/`.
+  * **C1 (Isolasi DB & API):** Menambahkan `ufw deny 5432/tcp` (IPv4/IPv6) dan memastikan PostgreSQL hanya listen di `127.0.0.1:5432` serta Flask API di `127.0.0.1:5000`.
+  * **C2 (Kredensial `.env`):** Mengubah izin `~/cyber-pbl/db-credentials-lab/.env` dari `644` menjadi `600` (`-rw-------`, owner `smileadmin`).
+  * **C3 (HTTPS & HSTS):** Menerapkan redirect `301 Moved Permanently` dari HTTP (`80`) ke HTTPS (`443`) serta header `Strict-Transport-Security: max-age=300`.
+* **Bukti:** [`docs/blueteam/hardening_checklist.md`](docs/blueteam/hardening_checklist.md) dan [`docs/phase-1-baseline/baseline-report.md`](docs/phase-1-baseline/baseline-report.md).
 
----
+### 3. Checkpoint Presentasi Minggu ke-9
+* **Aktivitas (Semua Anggota):**
+  * Menyusun dan mengunggah slide presentasi [`docs/presentation-minggu9/Presentasi Kelompok 4-Minggu 9.pdf`](docs/presentation-minggu9/Presentasi%20Kelompok%204-Minggu%209.pdf), deklarasi tech stack [`tech_stack_declaration.md`](docs/presentation-minggu9/tech_stack_declaration.md), serta rencana serangan [`docs/redteam/attack_plan.md`](docs/redteam/attack_plan.md).
 
-## 4. SSH Brute Force Testing
+### 4. Eksekusi Skenario Serangan & Monitoring SOC — Fase 2 (27–29 November 2026)
+* **S1 — Reconnaissance (Red: Zahra, Blue: Radinal):**
+  * Menjalankan `nmap -sS -sV -O -p- -T4 192.168.4.5` (28 Nov 2026, 20:17 -0500 / 29 Nov 01:17 UTC), `nmap -sU --top-ports 20`, dan scan port spesifik `21, 23, 5000`.
+  * Hasil: hanya `22/tcp` (`OpenSSH 9.6p1`), `80/tcp` (`nginx`), `443/tcp` (`ssl/http nginx`) yang `open`; `1883/tcp` `closed`; 65.531 port TCP lain termasuk `21, 23, 5000, 5432` berstatus `filtered`.
+  * Deteksi: Sguil mencatat 5 alert pemindaian UDP (`5.1698`–`5.1702` pada 29 Nov 2026 08:20:18), dan Nginx mencatat NSE probe (`/HNAP1`, `/evox/about`).
+* **S2 — SSH Brute-Force Testing (Red: Mikhail, Blue: Radinal):**
+  * Menjalankan `hydra -l smileadmin -P passwords.txt -t 1 -f -V ssh://192.168.4.5` (28 Nov 2026, 20:44:10).
+  * Hasil: Hydra berhenti seketika dengan error `target ssh://192.168.4.5:22/ does not support password authentication (method reply 4)`.
+  * Deteksi: Sguil mencatat alert `5.1654` (`2026-11-27 01:30:23`, `192.168.4.100:54176 → 192.168.4.5:22`): `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack` dengan payload `SSH-2.0-libssh_0.12.0`.
+  * Merekam demonstrasi video *Purple Team Loop* untuk Skenario 2 (`video demo purple team loop skenario 2.mp4`).
+* **S3 — API Key Spoofing & Rate Limiting (Red: Zahra, Blue: Radinal):**
+  * Uji *spoofing* melalui `https://192.168.4.5/attack-demo.html` dengan key palsu `FAKE-API-KEY-12345` → ditolak dengan `HTTP 401 Unauthorized`.
+  * Uji *burst* 20 request `curl` beruntun ke `https://192.168.4.5/api/v1/` (29 Nov 2026, 01:59:50 UTC / 08:59:50 WIB) → Request 1–12 `HTTP 401`, Request 13–19 `HTTP 429 Too Many Requests`, Request 20 pulih ke `HTTP 401`.
+  * Deteksi: Nginx `access.log` dan `error.log` (`limiting requests, excess: 10.020–10.370 by zone "api_limit"`) terindeks real-time pada **Kibana Discover** melalui `syslog-ng`.
 
-**Aktivitas:**
-- Menyiapkan simulasi pengujian SSH menggunakan Hydra.
-- Melakukan pengujian autentikasi password terhadap server target.
-- Memeriksa konfigurasi SSH dan log autentikasi server.
-
-**Hasil:**
-- Hydra berhasil menjangkau layanan SSH pada port 22.
-- Pengujian password tidak dapat dilanjutkan karena server tidak mendukung password authentication.
-- Kondisi tersebut menunjukkan bahwa konfigurasi SSH telah membatasi metode autentikasi password.
-
-**Catatan:**
-Pengujian ini tidak menghasilkan percobaan password yang berhasil dilakukan oleh Hydra karena autentikasi password dinonaktifkan.
-
----
-
-## 5. API Security Testing
-
-**Aktivitas:**
-- Mengakses fitur API Security Testing pada web backend.
-- Melakukan simulasi API Key Spoofing menggunakan API key palsu.
-- Menguji endpoint `/api/v1/`.
-- Melakukan pengujian rate limiting menggunakan beberapa request berulang.
-- Memeriksa respons HTTP dari server.
-
-**Hasil:**
-- API key palsu mendapatkan respons HTTP 401 Unauthorized.
-- Nginx berhasil membatasi request berulang dan menghasilkan respons HTTP 429 Too Many Requests.
-- Pengujian menunjukkan bahwa validasi API key dan mekanisme rate limiting berjalan.
+### 5. Pelaporan Fase 2 & Fase 3 (29 November 2026)
+* **Aktivitas (Lead + Blue + Red):**
+  * Merapikan struktur direktori GitHub (`docs/phase-1-baseline/`, `docs/purple-team-log.md`, `.gitignore`, `SECURITY.md`, `rules-of-engagement.md`).
+  * Melengkapi [`docs/purple-team-log.md`](docs/purple-team-log.md) berdasarkan seluruh bukti aktual S1–S3.
+  * Menyusun **Vulnerability Assessment Report (VAR)** di [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md).
+  * Menyusun **Final Incident Response Report (Standar NIST SP 800-61r2)** di [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md).
 
 ---
 
-## 6. Blue Team Monitoring
+## Checklist Pekerjaan Akhir Menuju Presentasi Final (Minggu 15)
 
-**Aktivitas:**
-- Memantau aktivitas jaringan melalui Security Onion.
-- Memeriksa alert yang muncul selama reconnaissance.
-- Memeriksa Nginx access log dan error log.
-- Melakukan pencarian log Nginx melalui Kibana.
-- Mengamati aktivitas request dari mesin Kali Linux ke server Ubuntu.
-
-**Hasil:**
-- Aktivitas pemindaian jaringan menghasilkan beberapa alert pada Security Onion.
-- Nginx mencatat request API dari alamat IP attacker.
-- Log menunjukkan respons HTTP 401 dan 429.
-- Error log Nginx mencatat aktivitas pembatasan request akibat rate limiting.
-- Log Nginx berhasil ditemukan melalui Kibana.
-
----
-
-## 7. Dokumentasi dan Pengumpulan Bukti
-
-**Aktivitas:**
-- Mengambil screenshot hasil pengujian Red Team.
-- Mengambil screenshot hasil monitoring Blue Team.
-- Mengunggah bukti pengujian ke repository GitHub.
-- Mengelompokkan bukti berdasarkan skenario pengujian.
-- Menyusun dokumentasi hasil hardening dan pengujian.
-
-**Hasil:**
-- Dokumentasi S1 Reconnaissance telah disiapkan.
-- Dokumentasi S3 API Security Testing telah disiapkan.
-- Dokumentasi S2 SSH telah disiapkan.
-- Bukti monitoring S1, S2, dan S3 telah dikumpulkan.
-
----
-
-## 8. Progres dan Pekerjaan Selanjutnya
-
-**Progres saat ini:**
-- [x] Persiapan lingkungan lab.
-- [x] Reconnaissance dan network scanning.
-- [x] Server hardening.
-- [x] Pengujian API Key Spoofing.
-- [x] Pengujian Nginx Rate Limiting.
-- [x] Monitoring log API melalui Kibana.
-- [ ] Melengkapi dokumentasi seluruh skenario.
-- [ ] Menyelesaikan Purple Team Log.
-- [ ] Menyelesaikan laporan baseline dan vulnerability assessment.
-- [ ] Menyusun laporan incident response.
-- [ ] Menyiapkan slide presentasi final.
-- [ ] Menyiapkan video demonstrasi proyek.
-
----
-
-**Catatan:** Logbook ini akan diperbarui seiring perkembangan pengerjaan proyek dan penambahan bukti pengujian.
+- [x] Persiapan lingkungan lab 3 VM & konektivitas segmen `192.168.4.0/24`
+- [x] Hardening 8 kontrol wajib (kategori A/B/C) + bukti before/after
+- [x] Security Baseline Report (Fase 1)
+- [x] Eksekusi Red Team S1, S2, S3 + bukti deteksi Blue Team (Sguil & Kibana)
+- [x] Melengkapi Purple Team Log (`docs/purple-team-log.md`)
+- [x] Menyusun Vulnerability Assessment Report — Fase 2
+- [x] Menyusun Final Incident Response Report (NIST SP 800-61r2) — Fase 3
+- [x] Merekam video demo Purple Team Loop (Skenario 2)
+- [ ] Mengunggah video demo ke Google Drive/YouTube dan menambahkan tautannya di `README.md`
+- [ ] Menyusun slide presentasi final Minggu ke-15

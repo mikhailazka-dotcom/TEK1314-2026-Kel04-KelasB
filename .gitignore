@@ -1,0 +1,30 @@
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Large forensic/media files (store externally and link in docs)
+*.pcap
+*.pcapng
+*.mp4
+*.mkv
+*.mov
+*.ova
+*.vmdk
+*.vdi
+*.iso
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+__pycache__/
+*.pyc

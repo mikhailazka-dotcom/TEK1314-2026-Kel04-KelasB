@@ -1,46 +1,118 @@
 # TEK1314-2026-Kel04-KelasB
-Repository Mata Kuliah Keamanan Siber Kelas B – Kelompok 4 | TEK1314 2026
-- Azaria Nur Febriasari (J0404241041)
-- Zahra Fadhail Amalia (J0404241046)
-- Radinal Avram Utama (J0404241161)
-- Mikhail Rafi Azka (J0404241168)
 
-# PBL Keamanan Siber - Kelompok 4
-## Skenario Proyek
-Proyek PBL Kelompok 4 mengangkat skenario **Pengujian Keamanan Sistem Monitoring Tanah Berbasis IoT**. Sistem yang menjadi objek pengujian merupakan sistem monitoring yang digunakan untuk memantau kondisi tanah berdasarkan beberapa parameter, yaitu suhu, pH, dan kelembapan tanah.
+**Project Based Learning (PBL) — Mata Kuliah TEK1314 Keamanan Siber (Kelas B — Kelompok 4)**  
+Program Studi D4 Teknologi Rekayasa Komputer · Sekolah Vokasi IPB University · 2026
 
-Pada sistem tersebut, data hasil pembacaan sensor dikirimkan menuju server monitoring untuk diproses dan digunakan sebagai sumber informasi kondisi tanah. Dalam proyek keamanan ini, server monitoring direpresentasikan oleh **IoT Monitoring Server** yang digunakan sebagai lingkungan simulasi pengujian keamanan.
+**Skenario Proyek:** *Simulated SOC Engagement — Pengamanan Infrastruktur Backend Sistem Monitoring Tanah Berbasis IoT (**SMILE**)*
 
-Lingkungan proyek terdiri atas tiga node utama, yaitu:
-- Kali Linux sebagai Attacker Node untuk melakukan pengujian keamanan
-- IoT Monitoring Server sebagai server yang merepresentasikan backend sistem monitoring IoT
-- Security Onion sebagai Monitoring Node untuk memantau aktivitas jaringan selama proses pengujian
+---
 
-## Network
-Topologi jaringan dirancang menggunakan segmen:
-- Network: `192.168.4.0/24`
-- IoT Monitoring Server: `192.168.4.5`
-- Attacker Node: `192.168.4.100`
-- Monitoring Node: `192.168.4.200`
+## Tim Kelompok 4
 
-## Port yang Menjadi Fokus Pengujian
+| Nama | NIM | Peran |
+|---|---|---|
+| **Azaria Nur Febriasari** | `J0404241041` | Lead Analyst |
+| **Radinal Avram Utama** | `J0404241161` | Blue Team (Defender & Monitoring) |
+| **Zahra Fadhail Amalia** | `J0404241046` | Red Team (Offensive & Testing) |
+| **Mikhail Rafi Azka** | `J0404241168` | Red Team (Offensive & Testing) |
 
-Pengujian keamanan dilakukan terhadap layanan jaringan yang tersedia pada IoT Monitoring Server sebagai lingkungan simulasi backend sistem monitoring IoT. Beberapa port yang menjadi fokus identifikasi awal meliputi:
+---
 
-| Port | Service |
-|------|---------|
-|  21  |   FTP   |
-|  22  |   SSH   |
-|  23  |  Telnet |
-|  80  |   HTTP  |
-| 3306 |   MySQL |
+## 1. Ringkasan Proyek
 
-Daftar port tersebut digunakan sebagai acuan dalam proses identifikasi dan verifikasi layanan pada IoT Monitoring Server. Pengujian selanjutnya disesuaikan dengan layanan yang aktif dan relevan terhadap lingkungan simulasi.
+**SMILE (*Smart Soil Monitoring System*)** adalah sistem monitoring kondisi tanah dan otomasi irigasi/fertigasi berbasis IoT untuk budidaya kopi presisi. Pada sistem aslinya, node sensor ESP32-S3 mengirimkan pembacaan kelembapan, suhu, EC/pH, dan curah hujan melalui HTTP REST API ke backend cloud (Google Cloud + Supabase/PostgreSQL) dan ditampilkan melalui aplikasi mobile Flutter.
 
-## Peran Red Team dan Blue Team
-**Red Team** bertugas melakukan pengujian keamanan terhadap Target Server yang merepresentasikan backend sistem monitoring tanah berbasis IoT. Pengujian dilakukan untuk mengidentifikasi layanan jaringan yang tersedia serta mengamati potensi kelemahan pada lingkungan server.
-**Blue Team** menggunakan Security Onion sebagai Monitoring Node untuk memantau aktivitas jaringan yang terjadi selama proses pengujian. Hasil monitoring digunakan untuk mengidentifikasi aktivitas yang berasal dari Attacker Node dan mengevaluasi indikasi aktivitas yang tidak sesuai pada jaringan.
+Dalam proyek PBL ini, kelompok berperan sebagai **tim SOC (Security Operations Center)** yang mengamankan **replika infrastruktur backend SMILE** di lingkungan laboratorium virtual terisolasi (seluruh data bersifat *dummy/sintetis*; tidak menyentuh sistem produksi mitra).
 
-## Struktur Design
-- `docs/design/topology.png` — diagram topologi jaringan.
-- `docs/design/ip_plan.md` — perencanaan IP Address dan OS setiap node.
+> **Rules of Engagement (RoE):** Seluruh scanning dan pengujian hanya dilakukan dari Attacker Node (`192.168.4.100`) ke Target Node replika (`192.168.4.5`) pada segmen internal `192.168.4.0/24`. Lihat [`docs/security/rules-of-engagement.md`](docs/security/rules-of-engagement.md).
+
+---
+
+## 2. Arsitektur & Topologi Lab
+
+![Topologi Jaringan Lab SMILE](docs/design/topology.png)
+
+| Node | Hostname | IP Address | Sistem Operasi | Peran & Layanan Utama |
+|---|---|---|---|---|
+| **Target Node** | `smile-backend` (`SRV-IOT-KEL04B`) | `192.168.4.5` | Ubuntu Server 22.04 LTS | Replika backend SMILE: **Nginx** (`80/443`, HTTPS + HSTS + rate limit), **Flask REST API** (`127.0.0.1:5000`, `/api/v1/`), **PostgreSQL** (`127.0.0.1:5432`), **OpenSSH** (`22`), **UFW** |
+| **Attacker Node** | `kali` (`ATK-KALI-KEL04B`) | `192.168.4.100` | Kali Linux | Platform Red Team: `nmap`, `hydra`, `curl`, browser uji API |
+| **Monitoring Node** | `seconion` (`MON-SO-KEL04B`) | `192.168.4.200` (+ SPAN promiscuous) | Security Onion | Platform Blue Team: **Sguil** (Snort/Suricata IDS alerts), **Kibana/Logstash** (syslog-ng log Nginx dari target) |
+
+Detail skema IP & port: [`docs/design/ip_plan.md`](docs/design/ip_plan.md) · Pemetaan sistem asli vs replika: [`docs/presentation-minggu9/tech_stack_declaration.md`](docs/presentation-minggu9/tech_stack_declaration.md)
+
+---
+
+## 3. Ringkasan Hasil Pengamanan & Pengujian
+
+### A. Hardening Fase 1 (8 Kontrol Wajib — Kategori A/B/C)
+
+| Kode | Kategori | Kontrol Hardening | Status |
+|---|---|---|---|
+| **A1** | Access & Authentication | Nonaktifkan SSH password auth (`PasswordAuthentication no`), wajibkan public key | ✅ Selesai |
+| **A2** | Access & Authentication | Nonaktifkan login root SSH (`PermitRootLogin no`), administrasi via `smileadmin` + `sudo` | ✅ Selesai |
+| **B1** | Service & Attack Surface | Firewall UFW aktif (`default deny incoming`), whitelist `22, 80, 443, 1883` dari `192.168.4.0/24` (`ens37`) | ✅ Selesai |
+| **B2** | Service & Attack Surface | Sembunyikan versi server Nginx (`server_tokens off` → `Server: nginx`) | ✅ Selesai |
+| **B3** | Service & Attack Surface | Rate limiting Nginx pada `/api/v1/` (`rate=5r/s`, `burst=10 nodelay`, respons `429`) | ✅ Selesai |
+| **C1** | Data & Application | Isolasi database PostgreSQL (`127.0.0.1:5432` + `ufw deny 5432/tcp`) & Flask API (`127.0.0.1:5000`) | ✅ Selesai |
+| **C2** | Data & Application | Kredensial di file `.env` dengan izin `chmod 600` (`-rw-------`, owner `smileadmin`) | ✅ Selesai |
+| **C3** | Data & Application | Force redirect HTTP→HTTPS (`301 Moved Permanently`) & header HSTS (`max-age=300`) | ✅ Selesai |
+
+Checklist & bukti *before/after*: [`docs/blueteam/hardening_checklist.md`](docs/blueteam/hardening_checklist.md)
+
+### B. Pengujian Red Team & Deteksi Blue Team (Fase 2–3)
+
+| Skenario | Kategori | Tools | Hasil pada Target Ter-hardening | Deteksi Blue Team (Security Onion) |
+|---|---|---|---|---|
+| **S1 — Reconnaissance** | Reconnaissance | `nmap` (TCP full, UDP top-20, NSE) | Hanya `22, 80, 443` open; `1883` closed; `21, 23, 5000, 5432` & 65.531 port TCP lain **filtered** | Alert **Sguil** (`5.1698`–`5.1702`: SSDP/SNMP/TFTP/DNS UDP probes) & log Nginx untuk NSE probe |
+| **S2 — SSH Brute-Force** | Exploitation / Akses | `hydra` (`-t 1 -f -V`) | **Gagal 100%** — ditolak langsung (`does not support password authentication`) | Alert **Sguil** (`5.1654`: `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack`) |
+| **S3 — API Key Spoofing & Rate Limiting** | Web / API & Availability | Browser (`/attack-demo.html`), `curl` burst 20× | Key palsu (`FAKE-API-KEY-12345`) → **`HTTP 401`**; burst 20× → 12× `401`, **7× `429`**, lalu pulih ke `401` | Log Nginx access (`401`/`429`) & error (`limiting requests` zone `api_limit`) terindeks real-time di **Kibana** |
+
+---
+
+## 4. Struktur Repositori & Daftar Deliverable
+
+```text
+TEK1314-2026-Kel04-KelasB/
+├── README.md                                              # Ringkasan & indeks proyek
+├── LOGBOOK.md                                             # Log aktivitas proyek
+├── SECURITY.md                                            # Kebijakan keamanan repositori
+├── .gitignore                                             # Pengecualian .env, key, PCAP, video besar
+└── docs/
+    ├── design/
+    │   ├── topology.png                                   # Diagram topologi jaringan lab
+    │   └── ip_plan.md                                     # Skema IP & port matrix
+    ├── security/
+    │   └── rules-of-engagement.md                         # Aturan pengujian (RoE)
+    ├── presentation-minggu9/
+    │   ├── Presentasi Kelompok 4-Minggu 9.pdf             # Slide checkpoint Minggu 9
+    │   └── tech_stack_declaration.md                      # Deklarasi tech stack asli vs replika
+    ├── phase-1-baseline/
+    │   ├── baseline-report.md                             # Deliverable 1: Security Baseline Report
+    │   └── assets/                                        # Screenshot verifikasi baseline (02–09)
+    ├── phase-2-va/
+    │   └── vulnerability-assessment-report.md             # Deliverable 2: Vulnerability Assessment Report (VAR)
+    ├── phase-3-incident/
+    │   └── incident-response-report-nist.md               # Deliverable 3: Incident Response Report (NIST SP 800-61r2)
+    ├── blueteam/
+    │   ├── hardening_checklist.md                         # Checklist 8 kontrol hardening + link bukti
+    │   └── evidence/                                      # Bukti before/after hardening & deteksi S1–S3
+    ├── redteam/
+    │   ├── attack_plan.md                                 # Rencana 3 skenario serangan Fase 2
+    │   └── evidence/                                      # Bukti eksekusi serangan S1–S3
+    ├── purple-team-log.md                                 # Log Purple Team Loop (5 tahap) S1–S3
+    ├── Laptop Utama/                                      # Bukti instalasi VM laptop utama
+    └── Laptop Backup/                                     # Bukti instalasi VM laptop cadangan
+```
+
+---
+
+## 5. Tautan Cepat Deliverable Utama
+
+1. **Fase 1 — Security Baseline Report:** [`docs/phase-1-baseline/baseline-report.md`](docs/phase-1-baseline/baseline-report.md)
+2. **Fase 2 — Vulnerability Assessment Report (VAR):** [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md)
+3. **Fase 2 — Purple Team Loop Log:** [`docs/purple-team-log.md`](docs/purple-team-log.md)
+4. **Fase 3 — Final Incident Response Report (NIST SP 800-61r2):** [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md)
+5. **Logbook Kelompok:** [`LOGBOOK.md`](LOGBOOK.md)
+6. **Slide Presentasi Checkpoint Minggu 9:** [`docs/presentation-minggu9/Presentasi Kelompok 4-Minggu 9.pdf`](docs/presentation-minggu9/Presentasi%20Kelompok%204-Minggu%209.pdf)
+
+> **Catatan Video Demo:** Rekaman video demonstrasi Purple Team Loop Skenario 2 (`video demo purple team loop skenario 2.mp4`, ~467 MB) disimpan di luar repositori GitHub karena melebihi batas ukuran file GitHub (100 MB). Cantumkan tautan Google Drive/YouTube di sini saat sudah diunggah: `[Tambahkan link video demo]`.
