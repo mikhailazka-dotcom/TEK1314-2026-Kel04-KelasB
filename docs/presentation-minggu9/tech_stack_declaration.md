@@ -21,5 +21,4 @@ Segmen jaringan: `192.168.4.0/24`
 |---|---|---|
 | Target Node (Ubuntu Server 22.04 LTS) | 192.168.4.5 | Host web server/API, PostgreSQL, endpoint API sensor, Elastic Agent |
 | Attacker Node (Kali Linux) | 192.168.4.100 | Platform Red Team: reconnaissance, port scanning, pengujian API, serangan |
-| Monitoring Node (Security Onion, management) | 192.168.4.200 | Dashboard SOC dan manajemen Security Onion untuk Blue Team |
-| Monitoring Node (Security Onion, sniffer) | Promiscuous (tanpa IP) | Interface SPAN untuk penangkapan paket jaringan |
+| Monitoring Node (Security Onion) | 192.168.4.200 | Dashboard monitoring dan manajemen Security Onion untuk Blue Team |
