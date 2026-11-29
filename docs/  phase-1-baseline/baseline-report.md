@@ -57,8 +57,9 @@ UFW berada dalam kondisi aktif dengan kebijakan default deny incoming dan allow 
 
 Port PostgreSQL 5432 ditolak melalui aturan firewall untuk IPv4 dan IPv6. Selain itu, PostgreSQL hanya listen pada alamat localhost sehingga tidak menerima koneksi database secara langsung dari jaringan eksternal.
 
-**Screenshot:**
-`assets/firewall-config.png`
+**Bukti visual konfigurasi firewall:**
+
+![UFW Firewall Configuration](assets/02-ufw-status.png)
 
 ---
 
