@@ -2,6 +2,6 @@
 
 |        Hostname        |   IP Address  | OS Direncanakan |
 |------------------------|---------------|-----------------|
-| IoT Monitoring Server  |  192.168.4.5  |  Metasploitable |
+| IoT Monitoring Server  |  192.168.4.5  |  Ubuntu Server |
 |      Attacker Node     | 192.168.4.100 |   Kali Linux    |
 |     Monitoring Node    | 192.168.4.200 |  Security Onion |
