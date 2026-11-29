@@ -34,9 +34,9 @@ Dalam proyek PBL ini, kelompok berperan sebagai **tim SOC (Security Operations C
 
 | Node | Hostname | IP Address | Sistem Operasi | Peran & Layanan Utama |
 |---|---|---|---|---|
-| **Target Node** | `smile-backend` (`SRV-IOT-KEL04B`) | `192.168.4.5` | Ubuntu Server 22.04 LTS | Replika backend SMILE: **Nginx** (`80/443`, HTTPS + HSTS + rate limit), **Flask REST API** (`127.0.0.1:5000`, `/api/v1/`), **PostgreSQL** (`127.0.0.1:5432`), **OpenSSH** (`22`), **UFW** |
-| **Attacker Node** | `kali` (`ATK-KALI-KEL04B`) | `192.168.4.100` | Kali Linux | Platform Red Team: `nmap`, `hydra`, `curl`, browser uji API |
-| **Monitoring Node** | `seconion` (`MON-SO-KEL04B`) | `192.168.4.200` (+ SPAN promiscuous) | Security Onion | Platform Blue Team: **Sguil** (Snort/Suricata IDS alerts), **Kibana/Logstash** (syslog-ng log Nginx dari target) |
+| **Target Node** | `smile-backend` (`SRV-IOT-KEL04B`) | `192.168.4.5` | Ubuntu Server 24.04 LTS | Replika backend SMILE: **Nginx** (`80/443`, HTTPS + HSTS + rate limit), **Flask REST API** (`127.0.0.1:5000`, `/api/v1/`), **PostgreSQL** (`127.0.0.1:5432`), **OpenSSH** (`22`), **UFW**, **Fail2ban**, **syslog-ng** |
+| **Attacker Node** | `kali` (`ATK-KALI-KEL04B`) | `192.168.4.100` | Kali Linux | Platform Red Team: `nmap`, `hydra`, `Burp Suite`, `curl`, browser uji API |
+| **Monitoring Node** | `seconion` (`MON-SO-KEL04B`) | `192.168.4.200` (+ SPAN promiscuous) | Security Onion | Platform Blue Team: **Squert & Sguil** (Snort/Suricata IDS alerts), **Kibana/Logstash** (syslog-ng log Nginx dari target), **Wireshark** (`eth2`) |
 
 Detail skema IP & port: [`docs/design/ip_plan.md`](docs/design/ip_plan.md) · Pemetaan sistem asli vs replika: [`docs/presentation-minggu9/tech_stack_declaration.md`](docs/presentation-minggu9/tech_stack_declaration.md)
 
@@ -63,9 +63,9 @@ Checklist & bukti *before/after*: [`docs/blueteam/hardening_checklist.md`](docs/
 
 | Skenario | Kategori | Tools | Hasil pada Target Ter-hardening | Deteksi Blue Team (Security Onion) |
 |---|---|---|---|---|
-| **S1 — Reconnaissance** | Reconnaissance | `nmap` (TCP full, UDP top-20, NSE) | Hanya `22, 80, 443` open; `1883` closed; `21, 23, 5000, 5432` & 65.531 port TCP lain **filtered** | Alert **Sguil** (`5.1698`–`5.1702`: SSDP/SNMP/TFTP/DNS UDP probes) & log Nginx untuk NSE probe |
-| **S2 — SSH Brute-Force** | Exploitation / Akses | `hydra` (`passwords.txt`) | Awalnya sempat lolos akibat *override* `50-cloud-init.conf`; pasca-mitigasi (`50-cloud-init.conf` + **`fail2ban`**) **gagal 100%** (`does not support password authentication`) & `fail2ban` teruji *auto-ban* | Alert **Sguil** (`5.1654`: `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack`); *gap*: agent OSSEC/Wazuh belum terpasang di target |
-| **S3 — API Key Spoofing & Rate Limiting** | Web / API & Availability | Browser (`/attack-demo.html`), `curl` burst 20× | Key palsu (`FAKE-API-KEY-12345`) → **`HTTP 401`**; burst 20× → 12× `401`, **7× `429`**, lalu pulih ke `401` | Log Nginx access (`401`/`429`) & error (`limiting requests` zone `api_limit`) terindeks real-time di **Kibana** |
+| **S1 — Reconnaissance** | Reconnaissance | `nmap` (TCP full `-p-`, UDP top-20, NSE) | Awalnya `22 (OpenSSH 9.6p1), 80, 443` open & 65.531 port lain filtered; pasca penyisipan rule UFW `[1]` DENY SSH dari `192.168.4.100`, **port `22` berubah `filtered` tanpa banner** sementara web `80/443` tetap aktif | Alert **Squert & Kibana NIDS** (`ET SCAN Nmap Scripting Engine`, `Potential SSH Scan`), **Sguil** (`5.1698`–`5.1702`), & log Nginx NSE probe |
+| **S2 — SSH Brute-Force** | Exploitation / Akses | `hydra` (`passwords.txt`) | Awalnya sempat lolos akibat *override* `50-cloud-init.conf`; pasca-mitigasi (`50-cloud-init.conf` + **`fail2ban`**) **gagal 100%** (`does not support password authentication`) & `fail2ban` teruji *auto-ban* | Alert **Sguil** (`5.1654`: `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack`) + **Fail2ban**; *gap*: agent OSSEC/Wazuh belum terpasang di target |
+| **S3 — API Key Spoofing & Rate Limiting** | Web / API & Availability | **Burp Suite Repeater**, `curl` burst 20×, **Wireshark** | Key palsu (`API_KEY_ATTACKER` / `FAKE-API-KEY-12345`) → **`HTTP 401`** (`Server: nginx`, `HSTS`); burst 20× → lolos `burst=10` lalu **`HTTP 429`** & pulih otomatis; Wireshark buktikan enkripsi penuh **`TLSv1.3`** | Log Nginx `access.log` (`401`/`429`) & `error.log` (`limiting requests` zone `api_limit`, `excess: 10.350–10.830`) terpantau real-time di **Kibana** |
 
 ---
 
@@ -92,7 +92,12 @@ TEK1314-2026-Kel04-KelasB/
     ├── phase-2-va/
     │   └── vulnerability-assessment-report.md             # Deliverable 2: Vulnerability Assessment Report (VAR)
     ├── phase-3-incident/
-    │   └── incident-response-report-nist.md               # Deliverable 3: Incident Response Report (NIST SP 800-61r2)
+    │   └── incident-response-report-nist.md               # Deliverable 3: Incident Response Report (Markdown)
+    ├── final/
+    │   ├── incident_report.pdf                            # Final Incident Report (PDF — Standar NIST SP 800-61r2)
+    │   ├── video_demo_purple_team_loop_skenario_1.mp4     # Video Demo Skenario 1: Reconnaissance (Nmap)
+    │   ├── video_demo_purple_team_loop_skenario_2.mp4     # Video Demo Skenario 2: SSH Brute-Force (Hydra)
+    │   └── video_demo_purple_team_loop_skenario_3.mp4     # Video Demo Skenario 3: Validasi API Key & Rate Limiting
     ├── blueteam/
     │   ├── hardening_checklist.md                         # Checklist 8 kontrol hardening + link bukti
     │   └── evidence/                                      # Bukti before/after hardening & deteksi S1–S3
@@ -111,8 +116,10 @@ TEK1314-2026-Kel04-KelasB/
 1. **Fase 1 — Security Baseline Report:** [`docs/phase-1-baseline/baseline-report.md`](docs/phase-1-baseline/baseline-report.md)
 2. **Fase 2 — Vulnerability Assessment Report (VAR):** [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md)
 3. **Fase 2 — Purple Team Loop Log:** [`docs/purple-team-log.md`](docs/purple-team-log.md)
-4. **Fase 3 — Final Incident Response Report (NIST SP 800-61r2):** [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md)
-5. **Logbook Kelompok:** [`LOGBOOK.md`](LOGBOOK.md)
-6. **Slide Presentasi Checkpoint Minggu 9:** [`docs/presentation-minggu9/Presentasi Kelompok 4-Minggu 9.pdf`](docs/presentation-minggu9/Presentasi%20Kelompok%204-Minggu%209.pdf)
-
-> **Catatan Video Demo:** Rekaman video demonstrasi Purple Team Loop Skenario 2 (`video demo purple team loop skenario 2.mp4`, ~467 MB) disimpan di luar repositori GitHub karena melebihi batas ukuran file GitHub (100 MB). Cantumkan tautan Google Drive/YouTube di sini saat sudah diunggah: `[Tambahkan link video demo]`.
+4. **Fase 3 — Final Incident Report (PDF, NIST SP 800-61r2):** [`docs/final/incident_report.pdf`](docs/final/incident_report.pdf) *(versi Markdown: [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md))*
+5. **Video Demo Purple Team Loop (S1–S3):**
+   * **Skenario 1 (Reconnaissance — Nmap):** [`docs/final/video_demo_purple_team_loop_skenario_1.mp4`](docs/final/video_demo_purple_team_loop_skenario_1.mp4)
+   * **Skenario 2 (SSH Brute-Force — Hydra):** [`docs/final/video_demo_purple_team_loop_skenario_2.mp4`](docs/final/video_demo_purple_team_loop_skenario_2.mp4)
+   * **Skenario 3 (Validasi API Key & Rate Limiting):** [`docs/final/video_demo_purple_team_loop_skenario_3.mp4`](docs/final/video_demo_purple_team_loop_skenario_3.mp4)
+6. **Logbook Kelompok:** [`LOGBOOK.md`](LOGBOOK.md)
+7. **Slide Presentasi Checkpoint Minggu 9:** [`docs/presentation-minggu9/Presentasi Kelompok 4-Minggu 9.pdf`](docs/presentation-minggu9/Presentasi%20Kelompok%204-Minggu%209.pdf)

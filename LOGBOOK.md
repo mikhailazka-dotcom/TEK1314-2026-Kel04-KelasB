@@ -22,8 +22,8 @@
 | **Minggu 5–7** | Setup 3 VM (Ubuntu, Kali, Security Onion), hardening 8 kontrol, Baseline Report | Blue + Lead | ✅ Selesai | `docs/phase-1-baseline/baseline-report.md`, `docs/blueteam/hardening_checklist.md` |
 | **Minggu 9** | Presentasi checkpoint Fase 1 → Fase 2, Deklarasi Tech Stack, Attack Plan | Semua | ✅ Selesai | `docs/presentation-minggu9/`, `docs/redteam/attack_plan.md` |
 | **Minggu 10–11** | Eksekusi S1, S2, S3 + monitoring Sguil/Kibana + Purple Team Loop + VAR | Red + Blue | ✅ Selesai | `docs/redteam/evidence/`, `docs/blueteam/evidence/`, `docs/purple-team-log.md`, `docs/phase-2-va/vulnerability-assessment-report.md` |
-| **Minggu 12–14** | Analisis insiden & penyusunan Final Incident Response Report (NIST SP 800-61r2) + rekaman video demo | Blue + Lead | ✅ Selesai | `docs/phase-3-incident/incident-response-report-nist.md`, video demo S2 |
-| **Minggu 15** | Finalisasi slide presentasi akhir & demo final | Semua | 🟨 Berjalan | Slide final + tautan video demo |
+| **Minggu 12–14** | Analisis insiden, penyusunan Final Incident Report (PDF NIST SP 800-61r2), dan editing 3 video demo S1–S3 | Semua | ✅ Selesai | `docs/final/incident_report.pdf`, `docs/final/video_demo_purple_team_loop_skenario_{1,2,3}.mp4` |
+| **Minggu 15** | Finalisasi slide presentasi akhir & demo final | Semua | 🟨 Berjalan | Slide final |
 
 ---
 
@@ -68,12 +68,13 @@
   * Uji *burst* 20 request `curl` beruntun ke `https://192.168.4.5/api/v1/` (29 Nov 2026, 01:59:50 UTC / 08:59:50 WIB) → Request 1–12 `HTTP 401`, Request 13–19 `HTTP 429 Too Many Requests`, Request 20 pulih ke `HTTP 401`.
   * Deteksi: Nginx `access.log` dan `error.log` (`limiting requests, excess: 10.020–10.370 by zone "api_limit"`) terindeks real-time pada **Kibana Discover** melalui `syslog-ng`.
 
-### 5. Pelaporan Fase 2 & Fase 3 (29 November 2026)
+### 5. Pelaporan Fase 2, Fase 3 & Finalisasi Demo (29 November 2026)
 * **Aktivitas (Lead + Blue + Red):**
-  * Merapikan struktur direktori GitHub (`docs/phase-1-baseline/`, `docs/purple-team-log.md`, `.gitignore`, `SECURITY.md`, `rules-of-engagement.md`).
-  * Melengkapi [`docs/purple-team-log.md`](docs/purple-team-log.md) berdasarkan seluruh bukti aktual S1–S3.
+  * Merapikan struktur direktori GitHub (`docs/phase-1-baseline/`, `docs/purple-team-log.md`, `docs/final/`, `.gitignore`, `SECURITY.md`, `rules-of-engagement.md`).
+  * Melengkapi [`docs/purple-team-log.md`](docs/purple-team-log.md) berdasarkan seluruh bukti aktual S1–S3 termasuk video demo S1 (Squert/Kibana + `ufw insert 1 deny`), S2 (`50-cloud-init.conf` + Fail2ban), dan S3 (Burp Suite Repeater + cURL burst + Wireshark `TLSv1.3`).
   * Menyusun **Vulnerability Assessment Report (VAR)** di [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md).
-  * Menyusun **Final Incident Response Report (Standar NIST SP 800-61r2)** di [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md).
+  * Menyusun & mengekspor **Final Incident Report (Standar NIST SP 800-61r2)** ke [`docs/final/incident_report.pdf`](docs/final/incident_report.pdf) dan [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md).
+  * Mengedit dan mengunggah 3 video demo Purple Team Loop bersih (`S1`, `S2`, `S3`) pada [`docs/final/`](docs/final/).
 
 ---
 
@@ -82,10 +83,9 @@
 - [x] Persiapan lingkungan lab 3 VM & konektivitas segmen `192.168.4.0/24`
 - [x] Hardening 8 kontrol wajib (kategori A/B/C) + bukti before/after
 - [x] Security Baseline Report (Fase 1)
-- [x] Eksekusi Red Team S1, S2, S3 + bukti deteksi Blue Team (Sguil & Kibana)
+- [x] Eksekusi Red Team S1, S2, S3 + bukti deteksi Blue Team (Squert, Sguil, Kibana, Wireshark)
 - [x] Melengkapi Purple Team Log (`docs/purple-team-log.md`)
 - [x] Menyusun Vulnerability Assessment Report — Fase 2
-- [x] Menyusun Final Incident Response Report (NIST SP 800-61r2) — Fase 3
-- [x] Merekam video demo Purple Team Loop (Skenario 2)
-- [ ] Mengunggah video demo ke Google Drive/YouTube dan menambahkan tautannya di `README.md`
+- [x] Menyusun & mengekspor Final Incident Report PDF (`docs/final/incident_report.pdf`) — Fase 3
+- [x] Mengedit & mengunggah 3 video demo Purple Team Loop (`S1`, `S2`, `S3`) di `docs/final/`
 - [ ] Menyusun slide presentasi final Minggu ke-15
