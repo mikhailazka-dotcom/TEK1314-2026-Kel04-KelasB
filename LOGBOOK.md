@@ -58,9 +58,10 @@
   * Hasil: hanya `22/tcp` (`OpenSSH 9.6p1`), `80/tcp` (`nginx`), `443/tcp` (`ssl/http nginx`) yang `open`; `1883/tcp` `closed`; 65.531 port TCP lain termasuk `21, 23, 5000, 5432` berstatus `filtered`.
   * Deteksi: Sguil mencatat 5 alert pemindaian UDP (`5.1698`–`5.1702` pada 29 Nov 2026 08:20:18), dan Nginx mencatat NSE probe (`/HNAP1`, `/evox/about`).
 * **S2 — SSH Brute-Force Testing (Red: Mikhail, Blue: Radinal):**
-  * Menjalankan `hydra -l smileadmin -P passwords.txt -t 1 -f -V ssh://192.168.4.5` (28 Nov 2026, 20:44:10).
-  * Hasil: Hydra berhenti seketika dengan error `target ssh://192.168.4.5:22/ does not support password authentication (method reply 4)`.
-  * Deteksi: Sguil mencatat alert `5.1654` (`2026-11-27 01:30:23`, `192.168.4.100:54176 → 192.168.4.5:22`): `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack` dengan payload `SSH-2.0-libssh_0.12.0`.
+  * Menemukan celah nyata: meski `/etc/ssh/sshd_config` sudah diset `PasswordAuthentication no`, file *override* `/etc/ssh/sshd_config.d/50-cloud-init.conf` masih `yes` sehingga setting efektif (`sshd -T`) tetap `yes` dan percobaan awal Hydra sempat berhasil masuk tahap uji password.
+  * Deteksi: Sguil mencatat alert `5.1654` (`2026-11-27 01:30:23`, `192.168.4.100:54176 → 192.168.4.5:22`): `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack` dengan payload `SSH-2.0-libssh_0.12.0`, dan `sshd -T` mengungkap mismatch konfigurasi.
+  * Mitigasi 2 lapis: memperbaiki `50-cloud-init.conf` menjadi `no` (verified via `sshd -T`) serta memasang dan menguji **`fail2ban`** (jail `sshd`, terbukti *auto-ban* IP attacker pada uji cadangan).
+  * Verifikasi ulang (`28 Nov 2026, 20:44:10`): `hydra -l smileadmin -P passwords.txt -t 1 -f -V ssh://192.168.4.5` gagal seketika (`target ssh://192.168.4.5:22/ does not support password authentication (method reply 4)`). Juga ditemukan *detection gap* HIDS: `sudo /var/ossec/bin/agent_control -l` menunjukkan Target Node belum terpasang agent OSSEC/Wazuh.
   * Merekam demonstrasi video *Purple Team Loop* untuk Skenario 2 (`video demo purple team loop skenario 2.mp4`).
 * **S3 — API Key Spoofing & Rate Limiting (Red: Zahra, Blue: Radinal):**
   * Uji *spoofing* melalui `https://192.168.4.5/attack-demo.html` dengan key palsu `FAKE-API-KEY-12345` → ditolak dengan `HTTP 401 Unauthorized`.

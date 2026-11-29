@@ -64,7 +64,7 @@ Checklist & bukti *before/after*: [`docs/blueteam/hardening_checklist.md`](docs/
 | Skenario | Kategori | Tools | Hasil pada Target Ter-hardening | Deteksi Blue Team (Security Onion) |
 |---|---|---|---|---|
 | **S1 — Reconnaissance** | Reconnaissance | `nmap` (TCP full, UDP top-20, NSE) | Hanya `22, 80, 443` open; `1883` closed; `21, 23, 5000, 5432` & 65.531 port TCP lain **filtered** | Alert **Sguil** (`5.1698`–`5.1702`: SSDP/SNMP/TFTP/DNS UDP probes) & log Nginx untuk NSE probe |
-| **S2 — SSH Brute-Force** | Exploitation / Akses | `hydra` (`-t 1 -f -V`) | **Gagal 100%** — ditolak langsung (`does not support password authentication`) | Alert **Sguil** (`5.1654`: `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack`) |
+| **S2 — SSH Brute-Force** | Exploitation / Akses | `hydra` (`passwords.txt`) | Awalnya sempat lolos akibat *override* `50-cloud-init.conf`; pasca-mitigasi (`50-cloud-init.conf` + **`fail2ban`**) **gagal 100%** (`does not support password authentication`) & `fail2ban` teruji *auto-ban* | Alert **Sguil** (`5.1654`: `ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack`); *gap*: agent OSSEC/Wazuh belum terpasang di target |
 | **S3 — API Key Spoofing & Rate Limiting** | Web / API & Availability | Browser (`/attack-demo.html`), `curl` burst 20× | Key palsu (`FAKE-API-KEY-12345`) → **`HTTP 401`**; burst 20× → 12× `401`, **7× `429`**, lalu pulih ke `401` | Log Nginx access (`401`/`429`) & error (`limiting requests` zone `api_limit`) terindeks real-time di **Kibana** |
 
 ---

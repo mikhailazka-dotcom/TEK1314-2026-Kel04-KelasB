@@ -45,7 +45,9 @@ Seluruh bukti tersimpan di folder [`evidence/`](evidence/) dan [`../phase-1-base
 
 ---
 
-## Catatan Risiko Residual (Rekomendasi Lanjutan)
-1. **Rule UFW port `1883/tcp` masih dibuka** pada whitelist meskipun tidak ada layanan MQTT yang berjalan (`closed` pada Nmap). Disarankan menghapus rule `1883/tcp` jika tidak digunakan agar *attack surface* makin minimal.
-2. **HSTS `max-age=300`** masih menggunakan durasi uji lab (5 menit) dengan sertifikat *self-signed*. Untuk produksi wajib menggunakan sertifikat CA tepercaya dan `max-age=31536000; includeSubDomains`.
-3. **Belum ada `fail2ban` & aturan pembatasan IP SSH khusus:** Port `22/tcp` saat ini diizinkan dari seluruh subnet `192.168.4.0/24`; disarankan mempersempit hanya ke IP admin (`ufw limit`) serta menambahkan `fail2ban` dan *security headers* tambahan (`X-Content-Type-Options`, `X-Frame-Options`).
+## Catatan Penguatan Tambahan (Fase 2) & Risiko Residual
+* **Penguatan Tambahan S2 (Selesai):** Memperbaiki file *override* `/etc/ssh/sshd_config.d/50-cloud-init.conf` (`PasswordAuthentication no`, diverifikasi via `sshd -T`) serta memasang dan menguji **`fail2ban`** (jail `sshd`, terbukti *auto-ban* IP attacker pada uji cadangan).
+1. **Gap HIDS (OSSEC/Wazuh):** Hasil `sudo /var/ossec/bin/agent_control -l` di Security Onion menunjukkan Target Node (`192.168.4.5`) belum terpasang agent OSSEC/Wazuh — disarankan dipasang untuk *File Integrity Monitoring* dan deteksi host-level.
+2. **Rule UFW port `1883/tcp` masih dibuka** pada whitelist meskipun tidak ada layanan MQTT yang berjalan (`closed` pada Nmap). Disarankan menghapus rule `1883/tcp` jika tidak digunakan agar *attack surface* makin minimal.
+3. **HSTS `max-age=300`** masih menggunakan durasi uji lab (5 menit) dengan sertifikat *self-signed*. Untuk produksi wajib menggunakan sertifikat CA tepercaya dan `max-age=31536000; includeSubDomains`.
+4. **Whitelist SSH di UFW masih `/24`:** Port `22/tcp` saat ini diizinkan dari seluruh subnet `192.168.4.0/24`; disarankan mempersempit hanya ke IP admin (`ufw limit`) serta menambahkan *security headers* tambahan (`X-Content-Type-Options`, `X-Frame-Options`).
