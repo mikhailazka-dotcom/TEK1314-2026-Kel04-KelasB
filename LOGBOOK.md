@@ -22,7 +22,7 @@
 | **Minggu 5–7** | Setup 3 VM (Ubuntu, Kali, Security Onion), hardening 8 kontrol, Baseline Report | Blue + Lead | ✅ Selesai | `docs/phase-1-baseline/baseline-report.md`, `docs/blueteam/hardening_checklist.md` |
 | **Minggu 9** | Presentasi checkpoint Fase 1 → Fase 2, Deklarasi Tech Stack, Attack Plan | Semua | ✅ Selesai | `docs/presentation-minggu9/`, `docs/redteam/attack_plan.md` |
 | **Minggu 10–11** | Eksekusi S1, S2, S3 + monitoring Sguil/Kibana + Purple Team Loop + VAR | Red + Blue | ✅ Selesai | `docs/redteam/evidence/`, `docs/blueteam/evidence/`, `docs/purple-team-log.md`, `docs/phase-2-va/vulnerability-assessment-report.md` |
-| **Minggu 12–14** | Analisis insiden, penyusunan Final Incident Report (PDF NIST SP 800-61r2), dan editing 3 video demo S1–S3 | Semua | ✅ Selesai | `docs/final/incident_report.pdf`, `docs/final/video_demo_purple_team_loop_skenario_{1,2,3}.mp4` |
+| **Minggu 12–14** | Analisis insiden, penyusunan Final Incident Report (PDF NIST SP 800-61r2), dan editing video demo gabungan S1–S3 | Semua | ✅ Selesai | `docs/final/incident_report.pdf`, `docs/final/Video Demo PBL Siber_Kelompok 4_B.mp4` |
 | **Minggu 15** | Finalisasi slide presentasi akhir & demo final | Semua | 🟨 Berjalan | Slide final |
 
 ---
@@ -74,7 +74,7 @@
   * Melengkapi [`docs/purple-team-log.md`](docs/purple-team-log.md) berdasarkan seluruh bukti aktual S1–S3 termasuk video demo S1 (Squert/Kibana + `ufw insert 1 deny`), S2 (`50-cloud-init.conf` + Fail2ban), dan S3 (Burp Suite Repeater + cURL burst + Wireshark `TLSv1.3`).
   * Menyusun **Vulnerability Assessment Report (VAR)** di [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md).
   * Menyusun & mengekspor **Final Incident Report (Standar NIST SP 800-61r2)** ke [`docs/final/incident_report.pdf`](docs/final/incident_report.pdf) dan [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md).
-  * Mengedit dan mengunggah 3 video demo Purple Team Loop bersih (`S1`, `S2`, `S3`) pada [`docs/final/`](docs/final/).
+  * Mengedit dan mengunggah video demo gabungan Purple Team Loop (`S1–S3`) pada [`docs/final/Video Demo PBL Siber_Kelompok 4_B.mp4`](docs/final/Video%20Demo%20PBL%20Siber_Kelompok%204_B.mp4).
 
 ---
 
@@ -87,5 +87,5 @@
 - [x] Melengkapi Purple Team Log (`docs/purple-team-log.md`)
 - [x] Menyusun Vulnerability Assessment Report — Fase 2
 - [x] Menyusun & mengekspor Final Incident Report PDF (`docs/final/incident_report.pdf`) — Fase 3
-- [x] Mengedit & mengunggah 3 video demo Purple Team Loop (`S1`, `S2`, `S3`) di `docs/final/`
+- [x] Mengedit & mengunggah video demo gabungan Purple Team Loop (`S1–S3`) di `docs/final/Video Demo PBL Siber_Kelompok 4_B.mp4`
 - [ ] Menyusun slide presentasi final Minggu ke-15

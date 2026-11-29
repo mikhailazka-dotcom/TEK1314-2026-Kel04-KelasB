@@ -95,9 +95,7 @@ TEK1314-2026-Kel04-KelasB/
     │   └── incident-response-report-nist.md               # Deliverable 3: Incident Response Report (Markdown)
     ├── final/
     │   ├── incident_report.pdf                            # Final Incident Report (PDF — Standar NIST SP 800-61r2)
-    │   ├── video_demo_purple_team_loop_skenario_1.mp4     # Video Demo Skenario 1: Reconnaissance (Nmap)
-    │   ├── video_demo_purple_team_loop_skenario_2.mp4     # Video Demo Skenario 2: SSH Brute-Force (Hydra)
-    │   └── video_demo_purple_team_loop_skenario_3.mp4     # Video Demo Skenario 3: Validasi API Key & Rate Limiting
+    │   └── Video Demo PBL Siber_Kelompok 4_B.mp4          # Video Demo Gabungan Purple Team Loop (Skenario 1–3)
     ├── blueteam/
     │   ├── hardening_checklist.md                         # Checklist 8 kontrol hardening + link bukti
     │   └── evidence/                                      # Bukti before/after hardening & deteksi S1–S3
@@ -117,9 +115,6 @@ TEK1314-2026-Kel04-KelasB/
 2. **Fase 2 — Vulnerability Assessment Report (VAR):** [`docs/phase-2-va/vulnerability-assessment-report.md`](docs/phase-2-va/vulnerability-assessment-report.md)
 3. **Fase 2 — Purple Team Loop Log:** [`docs/purple-team-log.md`](docs/purple-team-log.md)
 4. **Fase 3 — Final Incident Report (PDF, NIST SP 800-61r2):** [`docs/final/incident_report.pdf`](docs/final/incident_report.pdf) *(versi Markdown: [`docs/phase-3-incident/incident-response-report-nist.md`](docs/phase-3-incident/incident-response-report-nist.md))*
-5. **Video Demo Purple Team Loop (S1–S3):**
-   * **Skenario 1 (Reconnaissance — Nmap):** [`docs/final/video_demo_purple_team_loop_skenario_1.mp4`](docs/final/video_demo_purple_team_loop_skenario_1.mp4)
-   * **Skenario 2 (SSH Brute-Force — Hydra):** [`docs/final/video_demo_purple_team_loop_skenario_2.mp4`](docs/final/video_demo_purple_team_loop_skenario_2.mp4)
-   * **Skenario 3 (Validasi API Key & Rate Limiting):** [`docs/final/video_demo_purple_team_loop_skenario_3.mp4`](docs/final/video_demo_purple_team_loop_skenario_3.mp4)
+5. **Video Demo Gabungan Purple Team Loop (S1–S3):** [`docs/final/Video Demo PBL Siber_Kelompok 4_B.mp4`](docs/final/Video%20Demo%20PBL%20Siber_Kelompok%204_B.mp4)
 6. **Logbook Kelompok:** [`LOGBOOK.md`](LOGBOOK.md)
 7. **Slide Presentasi Checkpoint Minggu 9:** [`docs/presentation-minggu9/Presentasi Kelompok 4-Minggu 9.pdf`](docs/presentation-minggu9/Presentasi%20Kelompok%204-Minggu%209.pdf)
