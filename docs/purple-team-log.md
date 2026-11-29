@@ -79,7 +79,6 @@
 ## Ringkasan Temuan & Status Setelah Mitigasi
 
 | Skenario | Kerentanan / Celah | Status Setelah Mitigasi & Risiko Residual |
-|---|---|---|---|
 | **S1 — Reconnaissance** | Eksposur banner versi Nginx (`1.24.0`) & port jaringan tidak dibatasi | ✅ Tertutup (UFW `default deny`, 65.531 port `filtered`, `server_tokens off`, alert Sguil aktif). Residual: hapus rule UFW `1883/tcp` jika MQTT tidak dipakai. |
 | **S2 — Brute-Force SSH** | `PasswordAuthentication` tetap aktif via file *override* `50-cloud-init.conf` yang terlewat saat hardening awal; belum ada agent HIDS di Target Node | ✅ Celah *override* tertutup (verified via `sshd -T`) + lapisan tambahan **`fail2ban`** terpasang & teruji *auto-ban*. Residual: gap monitoring HIDS (**agent OSSEC/Wazuh** belum terpasang di target) & persempit UFW port 22 dari `/24` ke IP admin. |
 | **S3 — API Key & Rate Limit** | Endpoint `/api/v1/` tanpa *rate limiting* & trafik HTTP plaintext sebelum hardening | ✅ Validasi `X-API-KEY` (`401`), rate limiting (`429`), HTTPS/HSTS, dan logging Kibana aktif. Residual: rate limit masih per-IP; untuk produksi tambahkan WAF, sertifikat CA resmi, dan rotasi API key berkala. |
