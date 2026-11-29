@@ -103,10 +103,13 @@ sudo systemctl status postgresql
 
 PostgreSQL terdeteksi berjalan dan menggunakan port 5432. Proses database listen pada alamat `127.0.0.1`, sehingga akses database dibatasi pada koneksi lokal.
 
-**Screenshot:**
+**Bukti konfigurasi SSH:**
 
-- `assets/system-hardening.png`
-- `assets/postgresql-local-only.png`
+![SSH Hardening](assets/08-ssh-hardening.png)
+
+**Bukti PostgreSQL hanya listen pada localhost:**
+
+![PostgreSQL Localhost](assets/07-postgresql-localhost.png)
 
 ---
 
@@ -142,6 +145,16 @@ Berdasarkan hasil pemindaian dan pemeriksaan layanan:
 3. Port MQTT (1883) berstatus closed karena tidak ada layanan yang menerima koneksi pada port tersebut.
 4. Flask API (5000) dan PostgreSQL (5432) tidak terekspos langsung ke jaringan eksternal karena hanya mendengarkan koneksi localhost.
 5. Pembatasan akses layanan internal membantu mengurangi attack surface server.
+
+### Bukti Pemindaian TCP
+
+![Nmap Full TCP Scan](assets/03-nmap-full-tcp.png)
+
+![Nmap Filtered Ports](assets/05-nmap-filtered-ports.png)
+
+### Bukti Pemindaian UDP
+
+![Nmap UDP Scan](assets/04-nmap-udp.png)
 
 **Kesimpulan:** Konfigurasi layanan server telah membatasi akses jaringan terhadap layanan internal dan layanan yang tidak diperlukan. Hanya layanan yang dibutuhkan, seperti SSH dan akses web melalui HTTP/HTTPS, yang dapat dijangkau dari jaringan pengujian.
 
