@@ -7,7 +7,6 @@
 | S1 | Reconnaissance | Scanning port dan versi layanan, OS fingerprinting, enumerasi banner | Nmap, Wireshark | Seluruh port TCP `192.168.4.5` | Daftar port terbuka dan versi layanan |
 | S2 | Akses tidak sah | Brute-force SSH, uji kredensial lemah | Hydra, ssh | TCP 22 (SSH) | Sesi shell jika kredensial lemah ditemukan; jika tidak, percobaan gagal tercatat |
 | S3 | Web / API | Validasi X-API-KEY (API key palsu/tidak ada) dan uji rate limiting | Burp Suite, cURL | TCP 80/443, endpoint `/api/v1/` | Request tanpa key valid ditolak; request berlebih dibatasi |
-| S4 (opsional) | Jaringan lokal | ARP spoofing dan penyadapan HTTP | Ettercap, Wireshark | Segmen `192.168.4.0/24` | Kredensial terlihat dalam teks biasa, jika HTTP tidak terenkripsi |
 
 ## 2. Dasar Pemilihan Skenario
 
@@ -60,31 +59,22 @@
 - **Deteksi Blue Team:** log Nginx berisi status 401/403/429 berulang dari satu IP; Zeek `http.log` untuk pola request berulang.
 - **Mitigasi yang diharapkan:** validasi X-API-KEY di sisi server, rate limiting (sudah diterapkan), HTTPS dengan HSTS (sudah diterapkan).
 
-### S4 ARP Spoofing (opsional)
-
-- **Tujuan:** membuktikan apakah traffic HTTP tanpa enkripsi bisa disadap di segmen lokal.
-- **Catatan:** di lingkungan virtual, ARP spoofing bisa tidak stabil. Jika gagal, catat sebagai kendala dan jangan dipaksakan.
-- **Deteksi Blue Team:** Zeek ARP log, arpwatch jika tersedia.
-- **Mitigasi yang diharapkan:** HTTPS (sudah diterapkan), static ARP entry.
-
 ## 4. Aturan Pengujian
 
 - Serangan hanya ditujukan ke `192.168.4.5`.
 - Tidak boleh ada serangan ke jaringan kampus, Wi-Fi publik, atau infrastruktur lab lain.
-- Gunakan data dummy. Samarkan data sensitif pada screenshot.
-- Snapshot VM diambil sebelum eksekusi.
+- Menggunakan data dummy dan bukan data asli IoT.
 
 ## 5. Rencana Eksekusi Minggu 10
 
 | Urutan | Aktivitas | Estimasi | PIC |
 |---|---|---|---|
-| 0 | Snapshot VM target dan attacker | 5' | Mikhail |
-| 1 | S1 Reconnaissance | 20' | Zahra |
-| 2 | Cek alert di Security Onion | 10' | Zahra, Radinal |
-| 3 | S2 Brute-force SSH | 25' | Mikhail |
-| 4 | S3 Validasi API key dan rate limiting | 25' | Zahra |
-| 5 | S4 ARP spoofing (opsional) | 15' | Mikhail |
-| 6 | Kumpulkan bukti, beri nama sesuai konvensi | 15' | Keduanya |
+| 1 | Snapshot VM target dan attacker | 5' | Mikhail |
+| 2 | S1 Reconnaissance | 20' | Zahra |
+| 3 | Cek alert di Security Onion | 10' | Radinal |
+| 4 | S2 Brute-force SSH | 25' | Mikhail |
+| 5 | S3 Validasi API key dan rate limiting | 25' | Zahra |
+| 6 | Kumpulkan bukti | 15' | Keduanya |
 | 7 | Serahkan temuan ke Blue Team | 10' | Keduanya |
 
 **Prasyarat:**
@@ -100,6 +90,3 @@
 | S1 | Daftar port dan versi layanan didapat | Target tidak merespons atau semua port filtered |
 | S2 | Sesi SSH didapat | Semua kredensial ditolak |
 | S3 | Request tanpa key valid berhasil diproses | Request ditolak dan rate limit aktif (ini hasil yang diharapkan dari hardening) |
-| S4 | Kredensial terlihat di capture | Traffic terenkripsi atau ARP spoofing tidak bekerja |
-
-> Kegagalan serangan karena hardening adalah bukti bahwa Blue Team bekerja. Dokumentasikan apa adanya.
